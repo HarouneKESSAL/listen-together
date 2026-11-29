@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Listen Together</title>
+<!-- Link previews (Discord, WhatsApp, Telegram, X…). Crawlers don't run JS, so one card for every room link. -->
+<meta name="description" content="Listen to music with friends, in sync, in real time. Tap to join the room.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Listen Together">
+<meta property="og:title" content="Join my Listen Together room">
+<meta property="og:description" content="Listen to music with friends, in sync, in real time. Tap to join the room.">
+<meta property="og:url" content="https://harounekessal.github.io/listen-together/">
+<meta property="og:image" content="https://harounekessal.github.io/listen-together/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Listen Together: listen to music with friends, in sync, in real time">
+<meta name="twitter:card" content="summary_large_image">
 <!-- Installable as an app (Android/desktop: manifest + service worker; iPhone: Add to Home Screen) -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -787,6 +799,7 @@ let serverUrl = params.get('server') || store.get('lt-server') || DEFAULT_SERVER
 let showAdvanced = false;             // server setting shown on the start screen
 let joinMode = !!params.get('room');
 let codeValue = (params.get('room') || '').replace(/[^a-z0-9]/gi, '').slice(0, ROOM_CODE_LENGTH).toUpperCase();
+const invitedCode = codeValue.length === ROOM_CODE_LENGTH ? codeValue : '';
 let conn = 'idle';                    // idle | connecting | connected | reconnecting | error
 let joinPending = false;
 let ws, leaving = false, pingSeq = 0, hostSeq = 0, clockOffset = null;
@@ -1404,8 +1417,9 @@ setInterval(() => {
 function renderLobby() {
   $('tabHost').setAttribute('aria-pressed', !joinMode);
   $('tabJoin').setAttribute('aria-pressed', joinMode);
-  $('formTitle').textContent = joinMode ? 'Enter the room code' : 'Host a room';
-  $('formHint').textContent = joinMode ? 'Ask your friend for the 8-character code.' : 'Start a session and share the code. Friends hear what you play, live.';
+  const invited = joinMode && invitedCode && codeValue === invitedCode;   // opened from a friend's room link
+  $('formTitle').textContent = invited ? "You're invited" : joinMode ? 'Enter the room code' : 'Host a room';
+  $('formHint').textContent = invited ? `Tap Join room to listen along in room ${invitedCode}.` : joinMode ? 'Ask your friend for the 8-character code.' : 'Start a session and share the code. Friends hear what you play, live.';
   $('codeBox').hidden = !joinMode;
   $('primaryAction').textContent = joinMode ? 'Join room' : 'Create a room';
   const busy = conn === 'connecting' || joinPending;
